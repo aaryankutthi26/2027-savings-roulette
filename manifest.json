@@ -1,0 +1,10 @@
+{
+  "name": "2027 Savings Roulette",
+  "short_name": "Savings 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#111827",
+  "description": "Offline-first savings roulette for 2027",
+  "icons": []
+}

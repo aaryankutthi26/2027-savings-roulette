@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827"><meta name="description" content="Offline-first 2027 savings roulette">
+<link rel="manifest" href="manifest.json"><title>2027 Savings Roulette</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f32;--line:#29364c;--gold:#f4c76b;--muted:#a9b5c8;--green:#80d6a4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#111b2e,#080d17);color:#f7f8fb;font:16px system-ui,-apple-system,sans-serif;padding:18px 14px 40px}
+main{max-width:720px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:700}.muted,small{color:var(--muted)}h1{font-size:26px;margin:5px 0 18px}.panel{background:#151f32eF;border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;box-shadow:0 10px 30px #0003}
+.wheel-wrap{display:grid;place-items:center;padding:8px 0 14px}.wheel{width:min(76vw,300px);aspect-ratio:1;border-radius:50%;border:8px solid #d8ad55;background:repeating-conic-gradient(#263852 0deg 6deg,#1a2940 6deg 12deg);display:grid;place-items:center;position:relative;box-shadow:0 0 0 5px #5e4929,0 10px 35px #0008}.wheel:before{content:"";position:absolute;inset:18%;border-radius:50%;border:2px solid #d8ad5577;background:#101a2b}.wheel-inner{position:relative;text-align:center}.amount{font-size:48px;font-weight:800;color:var(--gold);line-height:1.1}.rupee{font-size:16px;color:var(--muted)}.pointer{position:absolute;top:-13px;left:calc(50% - 12px);width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:26px solid var(--gold);z-index:2}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:13px;padding:14px 12px;font-size:15px;font-weight:750;background:#26364e;color:white}.btn.primary{background:var(--gold);color:#1b2432}.btn:disabled{opacity:.4}.btn.wide{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#0d1728;border:1px solid var(--line);border-radius:14px;padding:13px}.stat b{display:block;font-size:23px;color:var(--gold);margin-top:5px}.progress{height:9px;background:#2b374b;border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--green);width:0}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px 0}.tab{white-space:nowrap;padding:9px 13px;border-radius:99px;border:1px solid var(--line);background:transparent;color:white}.tab.active{background:var(--gold);color:#1b2432;border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}.right{text-align:right}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.pill{font-size:12px;padding:5px 9px;border-radius:99px;background:#24364b;color:var(--green)}
+input{width:100%;padding:12px;border-radius:10px;background:#0d1728;border:1px solid var(--line);color:white;margin:6px 0 12px}label{font-size:13px;color:var(--muted)}.notice{font-size:13px;line-height:1.5;color:var(--muted)}.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:18px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body><main>
+<div class="top"><div><div class="eyebrow">YOUR 2027 MONEY CHALLENGE</div><h1> Savings Roulette</h1></div><span class="pill" id="connection">Offline ready</span></div>
+<section class="panel">
+<div class="row"><b>Last 5 confirmed numbers</b><small id="count">0 entries</small></div><div id="lastFive" class="row" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><span class="muted">No entries yet</span></div>
+<div class="wheel-wrap"><div class="wheel"><div class="pointer"></div><div class="wheel-inner"><div class="rupee">YOUR DRAW</div><div class="amount" id="draw">---</div><div class="rupee">RUPEES</div></div></div></div>
+<div class="actions"><button class="btn primary wide" id="spin">SPIN ROULETTE</button><button class="btn" id="again" disabled>TRY AGAIN</button><button class="btn primary" id="continue" disabled>CONTINUE</button></div>
+<p class="notice" id="message">Spin to draw a daily savings amount. Only Continue records a contribution. Try Again does not save anything.</p>
+</section>
+<section class="panel">
+<div class="row"><b>2027 Savings Dashboard</b><span class="pill">Target ₹50,000</span></div>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><small>Total saved</small><b id="total">₹0</b></div><div class="stat"><small>Remaining</small><b id="remaining">₹50,000</b></div><div class="stat"><small>This week</small><b id="weekly">₹0</b></div><div class="stat"><small>This month</small><b id="monthly">₹0</b></div></div>
+<div class="progress"><span id="progress"></span></div><small id="percent">0% of annual target</small>
+</section>
+<section class="panel">
+<div class="tabs"><button class="tab active" data-tab="months">Monthly</button><button class="tab" data-tab="weeks">Weekly</button><button class="tab" data-tab="scrapbook">Scrapbook</button><button class="tab" data-tab="sync">Sync & Backup</button></div>
+<div id="months"></div><div id="weeks" class="hidden"></div><div id="scrapbook" class="hidden"></div><div id="sync" class="hidden">
+<p class="notice">Your entries are stored on this phone first. Add your Apps Script Web App URL and secret after completing the Google Sheets connection guide. When online, use Sync now. The same entry ID is reused to prevent duplicate rows.</p>
+<label>Google Apps Script Web App URL</label><input id="endpoint" placeholder="https://script.google.com/macros/s/.../exec">
+<label>Sync secret (you will create this in the setup guide)</label><input id="secret" placeholder="Your private sync key">
+<button class="btn primary wide" id="saveSettings">Save sync settings</button><button class="btn wide" id="syncNow" style="margin-top:8px">Sync now</button>
+<p class="notice" id="syncStatus">No sync configured yet.</p>
+<hr style="border-color:var(--line);margin:18px 0">
+<button class="btn wide" id="export">Export backup (JSON)</button>
+<label style="display:block;margin-top:12px">Restore backup</label><input type="file" id="restore" accept="application/json">
+</div>
+</section>
+<p class="notice">Keep this app on the same phone and browser profile. Do not clear Chrome site data or uninstall the app before exporting a backup. Weekly totals use Monday–Sunday. Monthly totals use calendar months.</p>
+</main>
+<script>
+const KEY='savingsRoulette2027_v1', SETTINGS='savingsRouletteSettings_v1';
+let entries=JSON.parse(localStorage.getItem(KEY)||'[]'), settings=JSON.parse(localStorage.getItem(SETTINGS)||'{}'), current=null;
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function dateKey(d){return d.toISOString().slice(0,10)}
+function weekStart(date){let d=new Date(date+'T12:00:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return dateKey(d)}
+function monthKey(date){return date.slice(0,7)}
+function sum(list){return list.reduce((a,e)=>a+Number(e.amount),0)}
+function render(){
+ const total=sum(entries),now=dateKey(new Date()),wk=weekStart(now),mo=monthKey(now);
+ $('total').textContent=money(total);$('remaining').textContent=money(Math.max(0,50000-total));
+ $('weekly').textContent=money(sum(entries.filter(e=>weekStart(e.date)===wk)));
+ $('monthly').textContent=money(sum(entries.filter(e=>monthKey(e.date)===mo)));
+ let pct=Math.min(100,total/50000*100);$('progress').style.width=pct+'%';$('percent').textContent=pct.toFixed(1)+'% of annual target';
+ $('count').textContent=entries.length+' entries';
+ let last=entries.slice(-5).reverse();$('lastFive').innerHTML=last.length?last.map(e=>`<span class="pill">${money(e.amount)}</span>`).join(''):'<span class="muted">No entries yet</span>';
+ renderMonths();renderWeeks();renderBook();$('connection').textContent=navigator.onLine?'Online':'Offline';
+}
+function renderMonths(){let names=['January','February','March','April','May','June','July','August','September','October','November','December'];let rows=names.map((n,i)=>{let k='2027-'+String(i+1).padStart(2,'0');let s=sum(entries.filter(e=>e.date.startsWith(k)));return `<tr><td>${n}</td><td class="right">${money(s)}</td><td class="right">${entries.filter(e=>e.date.startsWith(k)).length}</td></tr>`}).join('');$('months').innerHTML=`<div class="row"><b>2027 monthly savings</b><small>Jan–Dec</small></div><table><thead><tr><th>Month</th><th class="right">Saved</th><th class="right">Entries</th></tr></thead><tbody>${rows}</tbody></table>`}
+function renderWeeks(){let weeks={};entries.forEach(e=>{let k=weekStart(e.date);weeks[k]=(weeks[k]||0)+Number(e.amount)});let rows=Object.keys(weeks).sort().map(k=>`<tr><td>Week of ${k}</td><td class="right">${money(weeks[k])}</td></tr>`).join('');$('weeks').innerHTML='<b>Weekly savings (Monday–Sunday)</b><table><thead><tr><th>Week starting</th><th class="right">Saved</th></tr></thead><tbody>'+(rows||'<tr><td colspan="2">No savings recorded yet.</td></tr>')+'</tbody></table>'}
+function renderBook(){let rows=entries.slice().reverse().map((e,i)=>`<tr><td>${e.date}</td><td>${e.id.slice(-6)}</td><td class="right">${money(e.amount)}</td><td class="right">${money(sum(entries.slice(0,entries.indexOf(e)+1)))}</td></tr>`).join('');$('scrapbook').innerHTML='<b>Your savings scrapbook</b><table><thead><tr><th>Date</th><th>Entry</th><th class="right">Amount</th><th class="right">Running total</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">Your confirmed savings will appear here.</td></tr>')+'</tbody></table>'}
+$('spin').onclick=()=>{current=Math.floor(Math.random()*365)+1;$('draw').textContent=current;$('again').disabled=false;$('continue').disabled=false;$('message').textContent='Your draw is '+money(current)+'. Try Again for another draw, or Continue only when you have set this amount aside.'};
+$('again').onclick=()=>{$('spin').click();$('message').textContent='New draw! Your previous draw was not recorded.'};
+$('continue').onclick=()=>{if(current===null)return;let now=new Date();entries.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random(),date:dateKey(now),amount:current,createdAt:now.toISOString(),syncState:'pending'});let saved=current;current=null;$('draw').textContent='---';$('again').disabled=true;$('continue').disabled=true;$('message').textContent=money(saved)+' added to your on-device scrapbook.';save();if(navigator.onLine)syncEntries()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['months','weeks','scrapbook','sync'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
+$('saveSettings').onclick=()=>{settings={endpoint:$('endpoint').value.trim(),secret:$('secret').value.trim()};localStorage.setItem(SETTINGS,JSON.stringify(settings));$('syncStatus').textContent='Settings saved on this phone.'};
+$('endpoint').value=settings.endpoint||'';$('secret').value=settings.secret||'';
+async function syncEntries(){if(!settings.endpoint||!settings.secret){$('syncStatus').textContent='Add your Web App URL and sync secret first.';return}if(!navigator.onLine){$('syncStatus').textContent='Offline: entries are safely stored on this phone and will wait.';return}
+let pending=entries.filter(e=>e.syncState!=='sent');if(!pending.length){$('syncStatus').textContent='No new entries waiting to sync.';return}
+$('syncStatus').textContent='Sending '+pending.length+' entr'+(pending.length===1?'y':'ies')+'…';
+try{await fetch(settings.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({secret:settings.secret,entries:pending})});pending.forEach(p=>{let x=entries.find(e=>e.id===p.id);if(x)x.syncState='sent'});localStorage.setItem(KEY,JSON.stringify(entries));$('syncStatus').textContent='Sync request sent. Check your Google Sheet to confirm the new rows. Safe to retry: duplicate entry IDs are ignored.'}
+catch(err){$('syncStatus').textContent='Could not send yet. Your entries remain on this phone; try again when online.'}
+}
+$('syncNow').onclick=syncEntries;window.addEventListener('online',()=>{$('connection').textContent='Online';syncEntries()});window.addEventListener('offline',()=>{$('connection').textContent='Offline'});
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify({entries,settings},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='2027-savings-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('restore').onchange=async ev=>{let f=ev.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.entries))throw 0;let map=new Map(entries.map(e=>[e.id,e]));data.entries.forEach(e=>map.set(e.id,e));entries=Array.from(map.values()).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));save();alert('Backup restored.')}catch(e){alert('That backup file could not be read.')}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script></body></html>
